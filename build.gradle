@@ -1,8 +1,9 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.149'
     id 'idea'
+    id 'com.gradleup.shadow' version '9.6.1'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -113,6 +114,9 @@ neoForge {
 // "optional", meaning it will not be pulled by dependents of this mod.
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+
+    sqlite
+    implementation.extendsFrom(sqlite)
 }
 
 dependencies {
@@ -139,11 +143,22 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 
 
-    // TODO: Other mods might rely on SQLite and package it in their own way. This might cause conflicts with
-    // TODO: how we do it. Might need some setup code to use the proper version.
-    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
-    jarJar("org.xerial:sqlite-jdbc:3.54.1.0") {}
+    sqlite("org.xerial:sqlite-jdbc:3.54.1.0")
 }
+
+tasks.named('shadowJar') {
+    // Only bundle SQLite, not every runtime dependency.
+    configurations = [project.configurations.sqlite]
+
+    // Give SQLite its own private package namespace.
+    relocate 'org.sqlite', 'me.besser.tapi.internal.sqlite'
+
+    // Preserve JDBC driver registration.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    mergeServiceFiles()
+}
+
+
 
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
