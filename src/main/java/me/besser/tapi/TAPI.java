@@ -34,6 +34,7 @@ public class TAPI {
 
         // Event listeners
         NeoForge.EVENT_BUS.register(new ChatTracker());
+        NeoForge.EVENT_BUS.register(new DiscordChatTracker());
         NeoForge.EVENT_BUS.register(new PlayerTracker());
         NeoForge.EVENT_BUS.register(new CombatTracker());
         NeoForge.EVENT_BUS.register(new StatTracker());

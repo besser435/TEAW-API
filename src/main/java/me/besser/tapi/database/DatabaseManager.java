@@ -38,8 +38,7 @@ public class DatabaseManager {
                             "online_duration INTEGER DEFAULT 0," +  // Seconds in current session
                             "afk_duration INTEGER DEFAULT 0," +     // Seconds AFK (0 if not AFK)
                             "last_online INTEGER," +
-                            "first_joined_date INTEGER," +
-                            "played_v4 BOOLEAN DEFAULT 0);"
+                            "first_joined_date INTEGER);"
             );
 
 
@@ -86,6 +85,12 @@ public class DatabaseManager {
                     "CREATE TABLE IF NOT EXISTS variables (" +
                             "variable TEXT PRIMARY KEY," +
                             "value TEXT);"
+            );
+
+            // Played on TEAW v4 table (will be populated manually from the old DB)
+            stmt.execute(
+                    "CREATE TABLE IF NOT EXISTS played_v4 (" +
+                            "uuid TEXT PRIMARY KEY);"
             );
 
 
