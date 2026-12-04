@@ -9,13 +9,13 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.Instant;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.sql.ResultSet;
+import java.util.HashSet;
+import java.util.Set;
 
 public class InsertMethods {
     private static final ExecutorService DB_THREAD_POOL = Executors.newSingleThreadExecutor();
@@ -212,33 +212,57 @@ public class InsertMethods {
 
                         stmt.executeBatch();
                     }
+                    conn.commit();
 
-                    // Remove parties that no longer exist in OPAC
-                    if (parties.isEmpty()) {
-                        try (PreparedStatement stmt = conn.prepareStatement(
-                                "DELETE FROM opac_parties"
-                        )) {
-                            stmt.executeUpdate();
+                } catch (SQLException e) {
+                    conn.rollback();
+                    throw e;
+                } finally {
+                    conn.setAutoCommit(true);
+                }
+            }
+        });
+    }
+
+    // Remove deleted/expired parties
+    public static void cleanupMissingOpacParties(Set<UUID> activePartyIds) {
+        executeAsync("cleanupMissingOpacParties", () -> {
+            Set<String> activeIds = activePartyIds.stream()
+                    .map(UUID::toString)
+                    .collect(java.util.stream.Collectors.toSet());
+
+            try (Connection conn = DatabaseManager.getConnection()) {
+                conn.setAutoCommit(false);
+
+                try {
+                    Set<String> storedIds = new HashSet<>();
+
+                    // Read existing party UUIDS
+                    try (PreparedStatement stmt = conn.prepareStatement(
+                            "SELECT uuid FROM opac_parties"
+                    );
+                         ResultSet rs = stmt.executeQuery()) {
+
+                        while (rs.next()) {
+                            storedIds.add(rs.getString("uuid"));
                         }
-                    } else {
-                        String placeholders = String.join(
-                                ",",
-                                Collections.nCopies(parties.size(), "?")
-                        );
+                    }
 
-                        String deleteSql =
-                                "DELETE FROM opac_parties WHERE uuid NOT IN (" +
-                                        placeholders + ")";
+                    storedIds.removeAll(activeIds); // This cuts the list down to parties who no longer exist
 
-                        try (PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
-                            for (int i = 0; i < parties.size(); i++) {
-                                stmt.setString(
-                                        i + 1,
-                                        parties.get(i).uuid().toString()
-                                );
+                    if (!storedIds.isEmpty()) {
+                        try (PreparedStatement stmt = conn.prepareStatement(
+                                "DELETE FROM opac_parties WHERE uuid = ?"
+                        )) {
+                            for (String uuid : storedIds) {
+                                stmt.setString(1, uuid);
+                                stmt.addBatch();
+
+                                // Not actually true until committed
+                                TAPI.LOGGER.info("Removing obsolete OPAC party: {}", uuid);
                             }
 
-                            stmt.executeUpdate();
+                            stmt.executeBatch();
                         }
                     }
 
@@ -253,6 +277,7 @@ public class InsertMethods {
             }
         });
     }
+
 
     public static void shutdown() {
         TAPI.LOGGER.info("Shutting down database thread pool...");

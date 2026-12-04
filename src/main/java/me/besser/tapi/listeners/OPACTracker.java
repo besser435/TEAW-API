@@ -9,6 +9,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import xaero.pac.common.server.api.OpenPACServerAPI;
 import xaero.pac.common.server.claims.player.api.IServerPlayerClaimInfoAPI;
+import xaero.pac.common.server.player.config.api.v2.IPlayerConfigAPI;
+import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
+
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -18,12 +21,12 @@ import java.util.UUID;
 
 public class OPACTracker {
 
-    private static final int SYNC_INTERVAL = 20 * 60 * 5;
+    private static final int SYNC_INTERVAL = 20 * 60 * 5;   // 5 mins
     private static int tickCounter = 0;
 
     public static void onServerTick(ServerTickEvent.Post event) {
         if (++tickCounter < SYNC_INTERVAL) {
-        // testing    return;
+            return;
         }
 
         tickCounter = 0;
@@ -31,10 +34,10 @@ public class OPACTracker {
     }
 
     private static void sync(MinecraftServer server) {
-        OpenPACServerAPI api = OpenPACServerAPI.get(server);
+        OpenPACServerAPI opac = OpenPACServerAPI.get(server);
 
-        var partyManager = api.getPartyManager();
-        var claimsManager = api.getServerClaimsManager();
+        var partyManager = opac.getPartyManager();
+        var claimsManager = opac.getServerClaimsManager();
 
         long now = Instant.now().getEpochSecond();
 
@@ -58,27 +61,37 @@ public class OPACTracker {
                     allies.add(ally.getPartyId().toString())
             );
 
-            // Default values if the owner has no claim info yet.
+            // Default values if the owner has no claim info yet
             int claimCount = 0;
             String color = null;
-
             JsonArray anchors = new JsonArray();
 
-            // Only retrieve claim info if it already exists.
-            // This avoids creating empty claim-info entries unnecessarily.
+            // Color stuff
+            IPlayerConfigAPI partyOwnerConfig = opac.getPlayerConfigManager()
+                    .getPartyOwnerConfig(ownerUuid);
+
+            if (partyOwnerConfig != null) {
+                int partyColor = partyOwnerConfig.getEffective(
+                        PlayerConfigOptions.CLAIMS_COLOR
+                );
+
+                color = String.format(
+                        Locale.ROOT,
+                        "%06X",
+                        partyColor & 0xFFFFFF
+                );
+            }
+
+            // Only retrieve claim info if it already exists
+            // This avoids creating empty claim-info entries unnecessarily
             if (claimsManager.hasPlayerInfo(ownerUuid)) {
                 IServerPlayerClaimInfoAPI ownerClaims =
                         claimsManager.getPlayerInfo(ownerUuid);
 
                 claimCount = ownerClaims.getClaimCount();
 
-                color = String.format(
-                        Locale.ROOT,
-                        "%06X",
-                        ownerClaims.getClaimsColor() & 0xFFFFFF
-                );
-
-                // Collect all anchor positions.
+                // Collect all anchor positions
+                // This is in json and not just a CSV in the event we let people have more than one anchor
                 ownerClaims.getStream().forEach(dimensionEntry -> {
                     for (ChunkPos pos : dimensionEntry.getValue().getAnchors()) {
                         JsonObject anchor = new JsonObject();
@@ -98,7 +111,7 @@ public class OPACTracker {
                     members.toString(),
                     party.getMemberCount(),
                     now,
-                    null, // OPAC last activity timestamp not yet accessible through its public API.
+                    null, // Might add in the future, probably not though as it's not in the API
                     claimCount,
                     allies.toString(),
                     color,
