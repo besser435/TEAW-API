@@ -39,6 +39,7 @@ public class TAPI {
         NeoForge.EVENT_BUS.register(new CombatTracker());
         NeoForge.EVENT_BUS.register(new StatTracker());
         NeoForge.EVENT_BUS.register(new ServerInfoTracker());
+        NeoForge.EVENT_BUS.addListener(OPACTracker::onServerTick);
 
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
 

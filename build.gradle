@@ -156,6 +156,7 @@ dependencies {
 
     sqlite("org.xerial:sqlite-jdbc:3.54.1.0")
     implementation "maven.modrinth:rbJ7eS5V:Tvnxofx4" // Discord Integration 3.0.7-1.21
+    implementation "maven.modrinth:gF3BGWvG:ZekDWLzZ" // OPAC 1.21.1-0.34.1
 }
 
 tasks.named('shadowJar') {

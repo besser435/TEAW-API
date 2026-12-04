@@ -7,7 +7,10 @@ import me.besser.tapi.listeners.ChatTracker;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -155,6 +158,98 @@ public class InsertMethods {
                 stmt.setString(1, variable);
                 stmt.setString(2, value);
                 stmt.executeUpdate();
+            }
+        });
+    }
+
+    // Create or update OPAC party records
+    public static void syncOpacParties(List<OPACPartySnapshot> parties) {
+        executeAsync("syncOPACParties", () -> {
+            try (Connection conn = DatabaseManager.getConnection()) {
+                conn.setAutoCommit(false);
+
+                try {
+                    String sql =
+                            "INSERT INTO opac_parties (" +
+                                    "uuid, name, owner_uuid, members_json, " +
+                                    "member_count, first_observed, last_activity, " +
+                                    "claim_count, allies_json, color, " +
+                                    "anchor_claims_json" +
+                                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+                                    "ON CONFLICT(uuid) DO UPDATE SET " +
+                                    "name = excluded.name, " +
+                                    "owner_uuid = excluded.owner_uuid, " +
+                                    "members_json = excluded.members_json, " +
+                                    "member_count = excluded.member_count, " +
+                                    "last_activity = COALESCE(excluded.last_activity, opac_parties.last_activity), " +
+                                    "claim_count = excluded.claim_count, " +
+                                    "allies_json = excluded.allies_json, " +
+                                    "color = excluded.color, " +
+                                    "anchor_claims_json = excluded.anchor_claims_json;";
+
+                    try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                        for (OPACPartySnapshot party : parties) {
+                            stmt.setString(1, party.uuid().toString());
+                            stmt.setString(2, party.name());
+                            stmt.setString(3, party.ownerUuid().toString());
+                            stmt.setString(4, party.membersJson());
+                            stmt.setInt(5, party.memberCount());
+                            stmt.setLong(6, party.observedAt());
+
+                            if (party.lastActivity() != null) {
+                                stmt.setLong(7, party.lastActivity());
+                            } else {
+                                stmt.setNull(7, Types.BIGINT);
+                            }
+
+                            stmt.setInt(8, party.claimCount());
+                            stmt.setString(9, party.alliesJson());
+                            stmt.setString(10, party.color());
+                            stmt.setString(11, party.anchorClaimsJson());
+
+                            stmt.addBatch();
+                        }
+
+                        stmt.executeBatch();
+                    }
+
+                    // Remove parties that no longer exist in OPAC
+                    if (parties.isEmpty()) {
+                        try (PreparedStatement stmt = conn.prepareStatement(
+                                "DELETE FROM opac_parties"
+                        )) {
+                            stmt.executeUpdate();
+                        }
+                    } else {
+                        String placeholders = String.join(
+                                ",",
+                                Collections.nCopies(parties.size(), "?")
+                        );
+
+                        String deleteSql =
+                                "DELETE FROM opac_parties WHERE uuid NOT IN (" +
+                                        placeholders + ")";
+
+                        try (PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
+                            for (int i = 0; i < parties.size(); i++) {
+                                stmt.setString(
+                                        i + 1,
+                                        parties.get(i).uuid().toString()
+                                );
+                            }
+
+                            stmt.executeUpdate();
+                        }
+                    }
+
+                    conn.commit();
+
+                } catch (SQLException e) {
+                    conn.rollback();
+                    throw e;
+                } finally {
+                    conn.setAutoCommit(true);
+                }
             }
         });
     }

@@ -80,6 +80,23 @@ public class DatabaseManager {
             stmt.execute("CREATE INDEX IF NOT EXISTS idx_stats_lookup ON player_statistics(stat_key, stat_value);");
 
 
+            // OPAC table
+            stmt.execute(
+                    "CREATE TABLE IF NOT EXISTS opac_parties (" +
+                            "uuid TEXT PRIMARY KEY," +
+                            "name TEXT," +
+                            "owner_uuid TEXT," +
+                            "members_json TEXT," +
+                            "member_count INTEGER DEFAULT 0," +
+                            "first_observed INTEGER NOT NULL," +
+                            "last_activity INTEGER," +
+                            "claim_count INTEGER DEFAULT 0," +
+                            "allies_json TEXT," +
+                            "color TEXT," +
+                            "anchor_claims_json TEXT);"
+            );
+
+
             // Variables table
             stmt.execute(
                     "CREATE TABLE IF NOT EXISTS variables (" +

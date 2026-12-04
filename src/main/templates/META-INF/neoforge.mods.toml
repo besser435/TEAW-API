@@ -79,20 +79,28 @@ side="SERVER"
 
 # Here's another dependency
 [[dependencies.${mod_id}]]
-modId="minecraft"
-type="required"
-# This version range declares a minimum of the current minecraft version up to but not including the next major version
-versionRange="${minecraft_version_range}"
-ordering="NONE"
-side="BOTH"
+    modId="minecraft"
+    type="required"
+    # This version range declares a minimum of the current minecraft version up to but not including the next major version
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
 
 # Discord Integration
 [[dependencies.${mod_id}]]
-modId="dcintegration"
-type="required"
-versionRange="[3.0.7]"
-ordering="AFTER"
-side="SERVER"
+    modId="dcintegration"
+    type="required"
+    versionRange="[3.0.7]"
+    ordering="AFTER"
+    side="SERVER"
+
+# OPAC Integration
+[[dependencies.${mod_id}]]
+    modId="openpartiesandclaims"
+    type="required"
+    versionRange="[0.34.1,0.35.0)"
+    ordering="AFTER"
+    side="SERVER"
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
 # that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
 # stop your mod loading on the server for example.

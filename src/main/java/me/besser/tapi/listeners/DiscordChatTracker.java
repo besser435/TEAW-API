@@ -26,10 +26,10 @@ public class DiscordChatTracker {
         String channelId = channel != null ? channel.getId() : null;
 
         if (jda == null || channelId == null || channelId.isBlank()) {
-            TAPI.LOGGER.warn("\n");
+            TAPI.LOGGER.warn("");
             TAPI.LOGGER.warn("Discord Integration is missing a bot connection or channel configuration.");
             TAPI.LOGGER.warn("TAPI will not register Discord chat tracking.");
-            TAPI.LOGGER.warn("\n");
+            TAPI.LOGGER.warn("");
             return;
         }
 
