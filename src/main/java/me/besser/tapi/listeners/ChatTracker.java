@@ -2,6 +2,7 @@ package me.besser.tapi.listeners;
 
 import me.besser.tapi.database.InsertMethods;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -21,7 +22,7 @@ public class ChatTracker {
         STATUS
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onChat(ServerChatEvent event) {
         // TODO: TAPI v1 had to check for certain chars to avoid leaking private chats.
         // Ensure this only checks public messages for whatever system we  end up using.
