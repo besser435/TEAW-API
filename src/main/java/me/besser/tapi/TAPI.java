@@ -1,6 +1,7 @@
 package me.besser.tapi;
 
 import com.mojang.logging.LogUtils;
+import me.besser.tapi.customStats.LongestSessionTracker;
 import me.besser.tapi.database.DatabaseManager;
 import me.besser.tapi.database.InsertMethods;
 import me.besser.tapi.listeners.*;
@@ -46,6 +47,9 @@ public class TAPI {
         NeoForge.EVENT_BUS.addListener(OPACPartyCleanup::onServerTick);
 
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
+
+        // Custom stats
+        NeoForge.EVENT_BUS.register(new LongestSessionTracker());
 
 
         LOGGER.info("TEAW API v{} started!", VERSION);

@@ -278,6 +278,31 @@ public class InsertMethods {
         });
     }
 
+    // Custom Stats: Longest Session
+    public static void updateLongestSession(UUID playerUuid, long durationSeconds) {
+        if (durationSeconds <= 0) {
+            return;
+        }
+
+        executeAsync("updateLongestSession", () -> {
+            try (Connection conn = DatabaseManager.getConnection();
+                 PreparedStatement stmt = conn.prepareStatement(
+                         "INSERT INTO player_statistics " +
+                                 "(player_uuid, category, stat_key, stat_value) " +
+                                 "VALUES (?, 'tapi:custom', 'tapi:longest_session', ?) " +
+                                 "ON CONFLICT(player_uuid, category, stat_key) DO UPDATE SET " +
+                                 "stat_value = excluded.stat_value " +
+                                 "WHERE excluded.stat_value > COALESCE(player_statistics.stat_value, 0);"
+                 )) {
+
+                stmt.setString(1, playerUuid.toString());
+                stmt.setLong(2, durationSeconds);
+
+                stmt.executeUpdate();
+            }
+        });
+    }
+
 
     public static void shutdown() {
         TAPI.LOGGER.info("Shutting down database thread pool...");
