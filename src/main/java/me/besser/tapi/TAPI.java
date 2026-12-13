@@ -13,6 +13,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.slf4j.Logger;
 
@@ -33,7 +34,7 @@ public class TAPI {
         // Set up database
         modEventBus.addListener(this::databaseSetup);
 
-        // Event listeners
+        // General Trackers
         NeoForge.EVENT_BUS.register(new ChatTracker());
         NeoForge.EVENT_BUS.register(new DiscordChatTracker());
 
@@ -43,9 +44,12 @@ public class TAPI {
 
         NeoForge.EVENT_BUS.register(new ServerInfoTracker());
 
+        // OPAC
         NeoForge.EVENT_BUS.addListener(OPACTracker::onServerTick);
         NeoForge.EVENT_BUS.addListener(OPACPartyCleanup::onServerTick);
 
+        // Server start/stop
+        NeoForge.EVENT_BUS.addListener(this::onServerStarted);
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
 
         // Custom stats
@@ -68,5 +72,5 @@ public class TAPI {
     }
 
     @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {}
+    public void onServerStarted(ServerStartedEvent event) {}
 }
