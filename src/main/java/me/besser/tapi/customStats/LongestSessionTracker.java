@@ -11,6 +11,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
+
+// TODO: this should be a real stat added with TEAW-Utils, not a fake one added to the database after the fact.
+// Players could see it in game too then.
+
 public class LongestSessionTracker {
     private static final Map<UUID, Long> SESSION_STARTS = new HashMap<>();
 

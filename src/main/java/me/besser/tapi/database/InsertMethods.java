@@ -32,7 +32,7 @@ public class InsertMethods {
             try {
                 task.execute();
             } catch (SQLException e) {
-                TAPI.LOGGER.error("Database error on {}: {}", operationName, e.getMessage());
+                TAPI.LOGGER.error("Database error on {}: {}", operationName, e);
             } finally {
                 long duration = Instant.now().toEpochMilli() - startTime;
                 if (duration > 1000) {
