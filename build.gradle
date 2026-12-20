@@ -163,9 +163,6 @@ tasks.named('shadowJar') {
     // Only bundle SQLite, not every runtime dependency.
     configurations = [project.configurations.sqlite]
 
-    // Give SQLite its own private package namespace.
-    relocate 'org.sqlite', 'me.besser.tapi.internal.sqlite'
-
     // Preserve JDBC driver registration.
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     mergeServiceFiles()
