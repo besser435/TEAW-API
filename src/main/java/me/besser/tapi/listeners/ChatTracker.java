@@ -85,6 +85,9 @@ public class ChatTracker {
     @SubscribeEvent
     public void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
         event.getAdvancement().value().display().ifPresent(display -> {
+            if (!display.shouldAnnounceChat()) {
+                return;
+            }
             String msg = event.getEntity().getName().getString() +
                     " completed the advancement [" +
                     display.getTitle().getString() + "]";
