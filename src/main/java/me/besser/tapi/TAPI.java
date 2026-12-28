@@ -49,7 +49,7 @@ public class TAPI {
         NeoForge.EVENT_BUS.addListener(OPACPartyCleanup::onServerTick);
 
         // Server start/stop
-        NeoForge.EVENT_BUS.addListener(this::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(this::onServerStarting);
         NeoForge.EVENT_BUS.addListener(this::onServerStopped);
 
         // Custom stats
@@ -71,6 +71,7 @@ public class TAPI {
         LOGGER.info("TEAW API v{} stopped!", VERSION);
     }
 
-    @SubscribeEvent
-    public void onServerStarted(ServerStartedEvent event) {}
+    private void onServerStarting(ServerStartingEvent event) {
+        InsertMethods.resetOnlinePlayers();
+    }
 }

@@ -88,6 +88,7 @@ public class ChatTracker {
             if (!display.shouldAnnounceChat()) {
                 return;
             }
+
             String msg = event.getEntity().getName().getString() +
                     " completed the advancement [" +
                     display.getTitle().getString() + "]";

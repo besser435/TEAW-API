@@ -96,6 +96,18 @@ public class InsertMethods {
         });
     }
 
+    // Reset online status for all players. Sometimes the playerLoggedOutEvent isn't reliable on restart or crashes.
+    public static void resetOnlinePlayers() {
+        executeAsync("resetOnlinePlayers", () -> {
+            String sql = "UPDATE players SET online_duration = 0, afk_duration = 0;";
+
+            try (Connection conn = DatabaseManager.getConnection();
+                 PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.executeUpdate();
+            }
+        });
+    }
+
     // Log kill
     public static void logKill(UUID kUuid, String kName, UUID vUuid, String vName, String deathMsg, JsonObject weaponJson) {
         executeAsync("logKill", () -> {
@@ -302,7 +314,6 @@ public class InsertMethods {
             }
         });
     }
-
 
     public static void shutdown() {
         TAPI.LOGGER.info("Shutting down database thread pool...");
